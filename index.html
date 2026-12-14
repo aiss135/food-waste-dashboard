@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- Leaflet CSS untuk Peta Geografis Asli Indonesia -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';" />
   <!-- Tailwind CSS untuk utilitas tata letak & responsivitas -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -62,10 +62,10 @@
     }
     #leafletMap {
       width: 100%;
-      height: 560px;
+      height: 640px;
       z-index: 10;
     }
-    @media (max-width: 640px) { #leafletMap { height: 420px; } }
+    @media (max-width: 640px) { #leafletMap { height: 460px; } }
     /* Marker bernomor: lebih jelas dibaca, tidak saling menutupi */
     .mk {
       width: 28px; height: 28px; border-radius: 9999px;
@@ -76,6 +76,7 @@
     }
     .mk-high { background: #e11d48; }
     .mk-low { background: #087a55; }
+    .map-legend-swatch { width: 14px; height: 14px; border: 1px solid rgba(15,23,42,.12); border-radius: 4px; display:inline-block; flex-shrink:0; }
     .mk-chip {
       width: 22px; height: 22px; border-radius: 9999px; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center;
@@ -295,10 +296,11 @@
         <!-- 4 Kartu KPI Ringkas -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="rounded-2xl p-4 bg-forest-50/70 border border-forest-900/10">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Rata-rata</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Rata-rata sisa makanan</div>
+            <div class="text-[10px] text-slate-400">Label kecil menunjukkan perubahan dari tahun sebelumnya (poin persentase).</div>
             <div class="mt-1.5 flex items-baseline justify-between">
               <span id="kpiAvgValue" class="text-2xl sm:text-3xl font-extrabold text-forest-900">41.8%</span>
-              <span id="kpiAvgYoY" class="text-xs font-bold px-2 py-0.5 rounded-full bg-forest-100 text-forest-700">+0.4%</span>
+              <span id="kpiAvgYoY" title="Perubahan rata-rata dibanding tahun sebelumnya, dalam poin persentase" class="text-xs font-bold px-2 py-0.5 rounded-full bg-forest-100 text-forest-700">—</span>
             </div>
           </div>
 
@@ -340,7 +342,7 @@
             <span class="px-2.5 py-1 rounded-xl bg-forest-900 text-limeaccent-400 font-display font-extrabold text-xs shrink-0">BAGIAN 02</span>
             <div>
               <h2 class="text-lg font-extrabold text-forest-900">Peta Geografis Indonesia</h2>
-              <span class="text-xs text-slate-500">Klik marker untuk melihat detail &amp; memfilter wilayah</span>
+              <span class="text-xs text-slate-500">Warna provinsi menunjukkan rata-rata; klik angka untuk melihat detail wilayah.</span>
             </div>
           </div>
 
@@ -358,8 +360,11 @@
             <div id="leafletMap"></div>
             <div class="absolute left-3 bottom-3 z-[1000] bg-white/95 rounded-xl px-3 py-2 text-[11px] font-semibold text-slate-700 shadow border border-slate-200 space-y-1 pointer-events-none">
               <div class="font-extrabold text-forest-900 uppercase tracking-wider text-[10px]">Keterangan</div>
-              <div class="flex items-center gap-2"><span class="mk-chip mk-high" style="width:18px;height:18px;font-size:10px;">1</span> Tertinggi (angka = peringkat)</div>
-              <div class="flex items-center gap-2"><span class="mk-chip mk-low" style="width:18px;height:18px;font-size:10px;">1</span> Terendah (angka = peringkat)</div>
+              <div class="text-[10px] text-slate-500">Warna area = rata-rata provinsi. Angka = peringkat kabupaten/kota.</div>
+              <div class="flex items-center gap-1.5 flex-wrap text-[10px]"><span class="map-legend-swatch" style="background:#d1fae5"></span> 0–20 <span class="map-legend-swatch" style="background:#a7f3d0"></span> 20–40 <span class="map-legend-swatch" style="background:#fde68a"></span> 40–60 <span class="map-legend-swatch" style="background:#fdba74"></span> 60–80 <span class="map-legend-swatch" style="background:#fda4af"></span> 80–100%</div>
+              <div class="flex items-center gap-2"><span class="mk-chip mk-high" style="width:18px;height:18px;font-size:10px;">1</span> 10 tertinggi</div>
+              <div class="flex items-center gap-2"><span class="mk-chip mk-low" style="width:18px;height:18px;font-size:10px;">1</span> 10 terendah</div>
+              <div class="text-[10px] text-slate-500">Titik tanpa koordinat kota memakai perkiraan pusat provinsi.</div>
             </div>
           </div>
 
@@ -460,6 +465,24 @@
                 <div id="top10LowList" class="space-y-1.5"></div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <div class="bg-surface/60 rounded-2xl p-4 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-forest-900">Perbandingan 10 Wilayah Tertinggi &amp; Terendah</span>
+              <span id="extremeChartYear" class="text-xs font-bold text-forest-700">2024</span>
+            </div>
+            <svg id="extremeBarChartSvg" viewBox="0 0 720 390" class="w-full h-auto"></svg>
+          </div>
+          <div class="bg-surface/60 rounded-2xl p-4 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-forest-900">Sebaran Nilai Sisa Makanan</span>
+              <span id="distributionChartCount" class="text-xs font-bold text-slate-500">0 wilayah</span>
+            </div>
+            <svg id="distributionChartSvg" viewBox="0 0 520 300" class="w-full h-auto"></svg>
+            <p class="text-[11px] text-slate-500">Histogram menunjukkan jumlah kabupaten/kota pada setiap rentang persentase di tahun terpilih.</p>
           </div>
         </div>
       </section>
@@ -569,7 +592,7 @@
                 <th class="py-3 px-3.5 cursor-pointer hover:text-forest-700 select-none" data-sort="province">Provinsi ⇅</th>
                 <th class="py-3 px-3.5 cursor-pointer hover:text-forest-700 select-none" data-sort="island">Pulau ⇅</th>
                 <th class="py-3 px-3.5 cursor-pointer hover:text-forest-700 select-none text-right" data-sort="val">Sisa Makanan ⇅</th>
-                <th class="py-3 px-3.5 cursor-pointer hover:text-forest-700 select-none text-right" data-sort="yoy">YoY ⇅</th>
+                <th class="py-3 px-3.5 cursor-pointer hover:text-forest-700 select-none text-right" data-sort="yoy" title="Selisih nilai tahun ini dengan tahun sebelumnya, dalam poin persentase">Perubahan thn lalu ⇅</th>
                 <th class="py-3 px-3.5 text-center">Kategori</th>
                 <th class="py-3 px-3.5 text-right">Rincian</th>
               </tr>
@@ -721,7 +744,7 @@
 
       <footer class="text-center text-[11px] text-slate-500 py-3 space-y-1">
         <div>Food Waste Indonesia (2020–2025) • Peta Geografis &amp; Analitik Komposisi Sampah</div>
-        <div class="max-w-4xl mx-auto">Sumber: file Data Komposisi Sampah SIPSN KLHK tahun 2020–2025 (periode 2), kolom “Sisa Makanan”. Nilai kosong pada file sumber tetap ditampilkan sebagai tidak tersedia (tanpa interpolasi/estimasi). Peta hanya menampilkan kabupaten/kota yang memiliki koordinat pada dashboard; seluruh wilayah yang memiliki data tetap masuk ke peringkat dan tabel.</div>
+        <div class="max-w-4xl mx-auto">Sumber: file Data Komposisi Sampah SIPSN KLHK tahun 2020–2025 (periode 2), kolom “Sisa Makanan”. Nilai kosong pada file sumber tetap ditampilkan sebagai tidak tersedia. Peta menampilkan 10 wilayah tertinggi dan 10 terendah pada tahun terpilih. Jika koordinat kabupaten/kota tidak tersedia; seluruh wilayah yang memiliki data tetap masuk ke peringkat dan tabel.</div>
       </footer>
     </main>
   </div>
@@ -771,7 +794,7 @@
   </div>
 
   <!-- Leaflet JS untuk Peta Geografis Asli Indonesia -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="this.onerror=null;var fallback=document.createElement('script');fallback.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';document.head.appendChild(fallback);"></script>
   <script>
     // =========================================================================
     // 1. DATASET PROVINSI (38 PROVINSI) & KOORDINAT GEOGRAFIS ASLI (LAT/LNG)
@@ -1333,6 +1356,7 @@
 
     let leafletMap = null;
     let markersGroup = null;
+    let provinceShapeLayer = null;
 
     // =========================================================================
     // 4. INISIALISASI PETA GEOGRAFIS ASLI (LEAFLET STATIS / NON-ANIMASI)
@@ -1361,9 +1385,9 @@
       leafletMap.attributionControl.setPrefix(false);
       leafletMap.attributionControl.addAttribution('Batas wilayah: BAKOSURTANAL (disederhanakan)');
 
-      L.geoJSON(INDONESIA_GEO, {
+      provinceShapeLayer = L.geoJSON(INDONESIA_GEO, {
         interactive: false,
-        style: { color: '#ffffff', weight: 1, fillColor: '#d3e8db', fillOpacity: 1 }
+        style: { color: '#ffffff', weight: 1.5, fillColor: '#e2e8f0', fillOpacity: 1 }
       }).addTo(leafletMap);
 
       const ISLAND_LABELS = [
@@ -1388,7 +1412,7 @@
     function fitMapToScope() {
       if (!leafletMap) return;
       if (state.island === 'ALL' && state.province === 'ALL') {
-        leafletMap.fitBounds(INDONESIA_BOUNDS);
+        leafletMap.fitBounds(INDONESIA_BOUNDS, { padding: [18, 18], animate: false });
       } else if (mapPointsBounds && mapPointsBounds.isValid()) {
         leafletMap.fitBounds(mapPointsBounds.pad(0.5), { maxZoom: 8 });
       }
@@ -1396,8 +1420,11 @@
 
     function refreshMapSize() {
       if (!leafletMap) return;
-      leafletMap.invalidateSize();
-      fitMapToScope();
+      requestAnimationFrame(() => {
+        leafletMap.invalidateSize({ pan: false });
+        fitMapToScope();
+        setTimeout(() => leafletMap && leafletMap.invalidateSize({ pan: false }), 180);
+      });
     }
 
     function focusMapMarker(key, name) {
@@ -1424,9 +1451,30 @@
         return;
       }
 
+      // Warnai setiap provinsi berdasarkan rata-rata nilai kabupaten/kota yang tersedia.
+      // Wilayah tanpa data tetap abu-abu agar tidak disalahartikan sebagai nol.
+      if (provinceShapeLayer) {
+        const provinceAverages = {};
+        filtered.forEach(r => {
+          const key = String(r.province).trim().toUpperCase();
+          (provinceAverages[key] ||= []).push(r.byYear[yr]);
+        });
+        const colorFor = v => v < 20 ? '#d1fae5' : v < 40 ? '#a7f3d0' : v < 60 ? '#fde68a' : v < 80 ? '#fdba74' : '#fda4af';
+        provinceShapeLayer.setStyle(feature => {
+          const name = String(feature.properties.n || '').trim().toUpperCase();
+          let vals = provinceAverages[name];
+          if (!vals && name === 'DAERAH ISTIMEWA YOGYAKARTA') vals = provinceAverages['DI YOGYAKARTA'] || provinceAverages['D.I. YOGYAKARTA'];
+          if (!vals && name === 'KEPULAUAN BANGKA BELITUNG') vals = provinceAverages['BANGKA BELITUNG'];
+          if (!vals && name === 'DKI JAKARTA') vals = provinceAverages['DKI JAKARTA'];
+          if (!vals || !vals.length) return { fillColor: '#e2e8f0', fillOpacity: 1, color: '#ffffff', weight: 1.5 };
+          const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
+          return { fillColor: colorFor(avg), fillOpacity: 1, color: '#ffffff', weight: 1.5 };
+        });
+      }
+
       const sortedDesc = [...filtered].sort((a, b) => b.byYear[yr] - a.byYear[yr]);
-      const topRegions = sortedDesc.slice(0, 6);
-      const lowRegions = [...sortedDesc].reverse().slice(0, 6);
+      const topRegions = sortedDesc.slice(0, 10);
+      const lowRegions = [...sortedDesc].reverse().slice(0, 10);
 
       const itemHtml = (r, type, rank) => {
         const high = type === 'HIGH';
@@ -1456,9 +1504,14 @@
 
       const latlngs = [];
       pointsToShow.forEach(({ r, type, rank }) => {
-        // Koordinat hanya dipakai jika tersedia dari data lokasi dashboard sebelumnya.
-        // Kabupaten/kota tanpa koordinat terverifikasi tetap tampil pada tabel dan peringkat.
-        if (!Number.isFinite(r.lat) || !Number.isFinite(r.lng)) return;
+        // Jika koordinat kabupaten/kota tidak tersedia, gunakan pusat provinsi sebagai titik perkiraan.
+        // Offset kecil deterministik hanya untuk mengurangi marker bertumpuk; bukan koordinat administratif.
+        const provincePoint = PROV_MAP[r.province];
+        const hasExactPoint = Number.isFinite(r.lat) && Number.isFinite(r.lng);
+        if (!hasExactPoint && !provincePoint) return;
+        const offset = (Number(String(r.id).replace('REG_', '')) % 9) - 4;
+        const pointLat = hasExactPoint ? r.lat : provincePoint.lat + offset * 0.045;
+        const pointLng = hasExactPoint ? r.lng : provincePoint.lng + offset * 0.055;
         const val = r.byYear[yr];
         const isHigh = type === 'HIGH';
         const icon = L.divIcon({
@@ -1468,22 +1521,22 @@
           iconAnchor: [14, 14],
           popupAnchor: [0, -14]
         });
-        const marker = L.marker([r.lat, r.lng], { icon, riseOnHover: true });
-        marker.bindTooltip(`${r.name} • ${val.toFixed(1)}%`, { direction: 'top', offset: [0, -14] });
+        const marker = L.marker([pointLat, pointLng], { icon, riseOnHover: true });
+        marker.bindTooltip(`${r.name} • ${val.toFixed(2)}%${hasExactPoint ? '' : ' • lokasi perkiraan'}`, { direction: 'top', offset: [0, -14] });
         marker.bindPopup(`
           <div style="font-family: Inter, sans-serif; min-width: 170px;">
             <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: ${isHigh ? '#e11d48' : '#087a55'};">
               ${isHigh ? `Tertinggi #${rank}` : `Terendah #${rank}`} • ${yr}
             </div>
             <div style="font-size: 14px; font-weight: 800; color: #103b2d; margin-top: 2px;">${r.name}</div>
-            <div style="font-size: 11px; color: #64748b;">${r.province}</div>
+            <div style="font-size: 11px; color: #64748b;">${r.province}${hasExactPoint ? '' : ' • titik perkiraan pusat provinsi'}</div>
             <div style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 4px 0 8px;">${val.toFixed(2)}%</div>
             <button type="button" data-name="${escAttr(r.name)}" onclick="openRegionModal(this.dataset.name)" style="width:100%;padding:6px 8px;border-radius:8px;background:#103b2d;color:#d8f28c;font-size:11px;font-weight:800;cursor:pointer;border:0;">Lihat detail wilayah</button>
           </div>
         `);
         marker.addTo(markersGroup);
         mapMarkerIndex[`${type}-${rank}`] = marker;
-        latlngs.push([r.lat, r.lng]);
+        latlngs.push([pointLat, pointLng]);
       });
 
       mapPointsBounds = latlngs.length ? L.latLngBounds(latlngs) : null;
@@ -1506,9 +1559,13 @@
     }
 
     function getYoY(region, year) {
-      if (year <= 2020) return 0;
-      if (region.byYear[year] == null || region.byYear[year - 1] == null) return null;
-      return Number((region.byYear[year] - region.byYear[year - 1]).toFixed(2));
+      // Tahun 2020 menjadi tahun dasar sehingga belum memiliki pembanding.
+      if (year <= 2020) return null;
+      const current = region.byYear[year];
+      const previous = region.byYear[year - 1];
+      if (current == null || previous == null || !Number.isFinite(current) || !Number.isFinite(previous)) return null;
+      // Ini selisih poin persentase, bukan persentase pertumbuhan relatif.
+      return Number((current - previous).toFixed(2));
     }
 
     function getStatusBadge(val) {
@@ -1564,14 +1621,14 @@
       const vals = list.map(r => r.byYear[yr]);
       const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
 
-      let yoyText = 'Dasar 2020';
+      let yoyText = 'Tahun dasar';
       if (yr > 2020) {
         const comparable = list.filter(r => r.byYear[yr - 1] != null);
         if (comparable.length) {
           const prevAvg = comparable.reduce((sum, r) => sum + r.byYear[yr - 1], 0) / comparable.length;
           const currentComparableAvg = comparable.reduce((sum, r) => sum + r.byYear[yr], 0) / comparable.length;
           const diff = currentComparableAvg - prevAvg;
-          yoyText = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%`;
+          yoyText = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)} poin`; 
         } else yoyText = 'Data pembanding tidak tersedia';
       }
 
@@ -1688,6 +1745,57 @@
       });
 
       svg.innerHTML = html;
+    }
+
+    function renderAdditionalCharts() {
+      const list = getFilteredRegions();
+      const year = state.year;
+      const high = [...list].sort((a, b) => b.byYear[year] - a.byYear[year]).slice(0, 10);
+      const low = [...list].sort((a, b) => a.byYear[year] - b.byYear[year]).slice(0, 10);
+      const barSvg = document.getElementById('extremeBarChartSvg');
+      const distSvg = document.getElementById('distributionChartSvg');
+      document.getElementById('extremeChartYear').textContent = year;
+      document.getElementById('distributionChartCount').textContent = `${list.length} wilayah`;
+      if (!list.length) {
+        barSvg.innerHTML = '<text x="360" y="190" text-anchor="middle" fill="#64748b" font-size="14">Tidak ada data pada filter ini.</text>';
+        distSvg.innerHTML = '<text x="260" y="150" text-anchor="middle" fill="#64748b" font-size="14">Tidak ada data.</text>';
+        return;
+      }
+      const maxVal = Math.max(1, ...high.map(r => r.byYear[year]));
+      const rows = [...high.map((r, i) => ({r, rank:i+1, high:true})), ...low.map((r, i) => ({r, rank:i+1, high:false}))];
+      const W=720, rowH=18, top=32, left=190, plotW=470;
+      let out = '';
+      [0,20,40,60,80,100].forEach(t => {
+        const x=left+(t/100)*plotW;
+        out += `<line x1="${x}" y1="22" x2="${x}" y2="${top+rows.length*rowH+5}" stroke="#dbe4df" stroke-dasharray="3 4"/><text x="${x}" y="15" text-anchor="middle" font-size="10" fill="#64748b">${t}%</text>`;
+      });
+      rows.forEach((o,i) => {
+        const y=top+i*rowH;
+        const v=o.r.byYear[year];
+        const color=o.high?'#e11d48':'#0b9468';
+        out += `<text x="${left-8}" y="${y+11}" text-anchor="end" font-size="10" fill="#334155">${o.high?'T':'R'}${o.rank}. ${o.r.name.length>23?o.r.name.slice(0,21)+'…':o.r.name}</text>`;
+        out += `<rect x="${left}" y="${y}" width="${Math.max(2,(v/100)*plotW)}" height="12" rx="4" fill="${color}" opacity=".88"/>`;
+        out += `<text x="${Math.min(W-4,left+(v/100)*plotW+6)}" y="${y+10}" font-size="10" font-weight="700" fill="#334155">${v.toFixed(2)}%</text>`;
+      });
+      out += `<text x="${left}" y="${top+rows.length*rowH+24}" font-size="10" fill="#e11d48" font-weight="700">T = tertinggi</text><text x="${left+105}" y="${top+rows.length*rowH+24}" font-size="10" fill="#0b9468" font-weight="700">R = terendah</text>`;
+      barSvg.innerHTML=out;
+
+      const bins=[0,10,20,30,40,50,60,70,80,90,100];
+      const counts=bins.slice(0,-1).map((b,i)=>list.filter(r=>r.byYear[year]>=b && (i===9?r.byYear[year]<=100:r.byYear[year]<bins[i+1])).length);
+      const maxCount=Math.max(1,...counts), x0=46, y0=245, chartW=440, chartH=190, bw=chartW/counts.length-7;
+      let d='';
+      [0,Math.ceil(maxCount/2),maxCount].filter((v,i,a)=>a.indexOf(v)===i).forEach(v=>{
+        const y=y0-(v/maxCount)*chartH;
+        d+=`<line x1="${x0}" y1="${y}" x2="${x0+chartW}" y2="${y}" stroke="#dbe4df" stroke-dasharray="3 4"/><text x="${x0-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#64748b">${v}</text>`;
+      });
+      counts.forEach((c,i)=>{
+        const h=(c/maxCount)*chartH, x=x0+i*(chartW/counts.length)+3, y=y0-h;
+        d+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="#087a55" opacity=".86"><title>${bins[i]}–${bins[i+1]}%: ${c} wilayah</title></rect>`;
+        d+=`<text x="${x+bw/2}" y="${y0+17}" text-anchor="middle" font-size="9" fill="#475569">${bins[i]}</text>`;
+        if(c) d+=`<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">${c}</text>`;
+      });
+      d+=`<text x="${x0+chartW/2}" y="285" text-anchor="middle" font-size="10" fill="#64748b">Persentase sisa makanan (%)</text>`;
+      distSvg.innerHTML=d;
     }
 
     function renderTop10Comparison() {
@@ -1863,8 +1971,8 @@
           const yoy = getYoY(r, yr);
           const badge = getStatusBadge(val);
           const yoyHtml = yr === 2020 || yoy === null
-            ? '<span class="text-slate-400">Tidak tersedia</span>'
-            : `<span class="font-bold ${yoy > 0 ? 'text-rose-600' : 'text-emerald-600'}">${yoy > 0 ? '+' : ''}${yoy.toFixed(2)}%</span>`;
+            ? `<span class="text-slate-400" title="${yr === 2020 ? 'Tahun dasar; belum ada tahun sebelumnya' : 'Data tahun ini atau tahun sebelumnya kosong'}">${yr === 2020 ? 'Tahun dasar' : 'Data pembanding tidak ada'}</span>`
+            : `<span class="font-bold ${yoy > 0 ? 'text-rose-600' : 'text-emerald-600'}">${yoy > 0 ? '+' : ''}${yoy.toFixed(2)} poin</span>`;
 
           return `
             <tr class="hover:bg-forest-50/70 cursor-pointer" onclick="openRegionModal('${r.name.replace(/'/g, "\\'")}')">
@@ -2243,6 +2351,7 @@
       renderKPIs();
       renderLeafletMarkers();
       renderTrendLineChart();
+      renderAdditionalCharts();
       renderTop10Comparison();
       renderSimulator();
       renderDuelComparator();
@@ -2278,6 +2387,7 @@
         e.preventDefault();
         showSection(a.dataset.panel);
       }));
+      window.addEventListener('resize', () => { if (leafletMap && document.getElementById('bagian-2').classList.contains('is-active')) refreshMapSize(); });
       window.addEventListener('hashchange', () => {
         const m = location.hash.match(/^#bagian-(\d)$/);
         if (m) showSection(m[1]);
